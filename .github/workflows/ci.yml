@@ -59,16 +59,23 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]') || 
       (github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository) || 
       (github.event_name != 'pull_request_target' && github.event_name != 'pull_request')
-    runs-on: ubuntu-latest
+    # Security features in latest Ubuntu don't work with MOSEK, see #295 and #298
+    # TODO: find workaround
+    runs-on: ubuntu-24.04
     needs: check_permissions
-    continue-on-error: ${{ !matrix.latest }}
+    # TODO: Uncomment
+    # continue-on-error: ${{ !matrix.latest }}
     strategy:
-      fail-fast: true
+      fail-fast: false # TODO return to true
       matrix:
         python-version: ["3.14"]
         latest: [true]
         include:
           - python-version: "3.10"
+            latest: false
+          - python-version: "3.12"
+            latest: false
+          - python-version: "3.13"
             latest: false
     steps:
       - name: Checkout
