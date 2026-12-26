@@ -35,6 +35,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: ~/installers
+        # Update the version whenever installer versions change to force a download
         key: installers-v1-${{ runner.os }}
 
     - name: Download Installers
