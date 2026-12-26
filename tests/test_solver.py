@@ -30,20 +30,27 @@ def test_solver_works(solver_all):
     assert m.X.solution == approx(1, **get_tol(solver_all))
 
 
-def test_disposing_mosek_model_preserves_environment(solver):
-    if solver.name != "mosek":
-        pytest.skip("This test is specific to MOSEK")
-
+def test_disposing_model_preserves_environment(solver):
     disposed = pf.Model(solver)
-    remaining = pf.Model(solver)
-    disposed.dispose()
-    reopened = pf.Model(solver)
+    assert disposed.attr.Silent is False
+    disposed.attr.Silent = True
 
-    for model in (remaining, reopened):
-        model.X = pf.Variable(lb=1)
-        model.minimize = model.X
-        model.optimize()
-        assert model.X.solution == approx(1, **get_tol(solver))
+    remaining = pf.Model(solver)
+    assert remaining.attr.Silent is False
+    disposed.dispose()
+
+    remaining.X = pf.Variable(lb=1)
+    remaining.minimize = remaining.X
+    remaining.optimize()
+    assert remaining.X.solution == approx(1, **get_tol(solver))
+
+    reopened = pf.Model(solver)
+    assert reopened.attr.Silent is False
+
+    reopened.X = pf.Variable(lb=1)
+    reopened.minimize = reopened.X
+    reopened.optimize()
+    assert reopened.X.solution == approx(1, **get_tol(solver))
 
 
 def test_Config_default_solver():
