@@ -798,7 +798,8 @@ class Model:
         #   Warning: environment still referenced so free is deferred (Continue to use WLS)
         # I include the hasattr check to avoid errors in case __init__ failed and poi was never set.
         if hasattr(self, "poi"):
-            self.poi.close()
+            ...
+            # self.poi.close()
 
     def _set_param(self, name, value):
         try:
